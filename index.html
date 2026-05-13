@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Runner — FashionHero</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fff;
+    }
+
+    /* NAV */
+    .top-bar {
+      background: #1a1a1a;
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .nav-logo { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+    .nav-links { display: flex; gap: 28px; font-size: 13px; font-weight: 500; letter-spacing: 0.5px; }
+    .nav-links a { text-decoration: none; color: #1a1a1a; }
+    .nav-links a:hover { text-decoration: underline; }
+
+    /* BREADCRUMB */
+    .breadcrumb {
+      padding: 12px 40px;
+      font-size: 12px;
+      color: #888;
+    }
+    .breadcrumb a { color: #888; text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* PRODUCT LAYOUT */
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px 60px;
+    }
+
+    /* GALLERY */
+    .gallery { display: flex; flex-direction: column; gap: 12px; }
+    .gallery-main {
+      aspect-ratio: 1;
+      background: #f5f5f5;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumbs { display: flex; gap: 8px; }
+    .gallery-thumbs img {
+      width: 72px; height: 72px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .gallery-thumbs img.active { border-color: #1a1a1a; }
+
+    /* PRODUCT INFO */
+    .product-info { padding-top: 8px; }
+    .product-info h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+    .rating { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; color: #555; }
+    .stars { color: #f59e0b; }
+    .seller { font-size: 13px; color: #555; margin-bottom: 16px; }
+    .seller a { color: #1a1a1a; }
+    .price { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .stock { font-size: 13px; color: #16a34a; margin-bottom: 20px; }
+
+    .color-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .color-swatch {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #1a1a1a;
+      border: 2px solid #1a1a1a;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    .size-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .size-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .size-btn {
+      width: 48px; height: 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .size-btn:hover, .size-btn.active { border-color: #1a1a1a; background: #1a1a1a; color: #fff; }
+
+    .btn-add {
+      width: 100%;
+      padding: 15px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .btn-add:hover { background: #333; }
+
+    .shipping-info { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #555; margin-bottom: 24px; }
+    .shipping-info span::before { content: '✓ '; color: #16a34a; }
+
+    .accordion { border-top: 1px solid #e5e5e5; }
+    .accordion-item { border-bottom: 1px solid #e5e5e5; }
+    .accordion-header {
+      padding: 14px 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .accordion-body { padding: 0 0 14px; font-size: 13px; color: #555; line-height: 1.7; display: none; }
+    .accordion-body.open { display: block; }
+
+    /* ===== BUNDLE SECTION ===== */
+    .bundle-section {
+      max-width: 1100px;
+      margin: 0 auto 60px;
+      padding: 0 40px;
+    }
+
+    .bundle-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+    .bundle-section .bundle-subtitle {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 24px;
+    }
+
+    .bundle-box {
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: #fafafa;
+      margin-bottom: 24px;
+    }
+
+    .bundle-product {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      position: relative;
+    }
+    .bundle-product img {
+      width: 120px; height: 120px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #f0f0f0;
+    }
+    .bundle-product .this-item {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .bundle-product-name { font-size: 13px; font-weight: 600; }
+    .bundle-product-price { font-size: 13px; color: #555; }
+    .bundle-product-color { font-size: 11px; color: #999; }
+
+    .bundle-plus {
+      font-size: 24px;
+      color: #aaa;
+      font-weight: 300;
+    }
+
+    .bundle-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .bundle-pricing { display: flex; flex-direction: column; gap: 4px; }
+    .bundle-pricing .original { font-size: 13px; color: #999; text-decoration: line-through; }
+    .bundle-pricing .total { font-size: 22px; font-weight: 700; }
+    .bundle-pricing .saving {
+      font-size: 13px;
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .bundle-checkboxes { display: flex; gap: 16px; flex-wrap: wrap; }
+    .bundle-checkboxes label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; cursor: pointer;
+    }
+    .bundle-checkboxes input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; }
+
+    .btn-bundle {
+      padding: 14px 32px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-bundle:hover { background: #333; }
+
+    /* YOU MAY ALSO LIKE */
+    .also-like {
+      max-width: 1100px;
+      margin: 0 auto 60px;
+      padding: 0 40px;
+    }
+    .also-like h2 { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+    .also-like-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .product-card img {
+      width: 100%; aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f5f5f5;
+    }
+    .product-card-name { font-size: 14px; font-weight: 600; margin-top: 10px; }
+    .product-card-color { font-size: 12px; color: #888; margin-top: 2px; }
+    .product-card-price { font-size: 14px; font-weight: 700; margin-top: 4px; }
+
+    /* FOOTER */
+    footer {
+      background: #1a1a1a;
+      color: #aaa;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    footer h4 { color: #fff; font-size: 12px; letter-spacing: 0.5px; margin-bottom: 12px; }
+    footer ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    footer a { color: #aaa; text-decoration: none; font-size: 13px; }
+    footer a:hover { color: #fff; }
+    .footer-bottom {
+      background: #1a1a1a;
+      color: #666;
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      border-top: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">Free Shipping on Orders over 299 zł · Easy Returns</div>
+
+<nav>
+  <div class="nav-logo">FashionHero</div>
+  <div class="nav-links">
+    <a href="#">MEN</a>
+    <a href="#">WOMEN</a>
+    <a href="#">SALE</a>
+    <a href="#">NEW</a>
+    <a href="#">About</a>
+  </div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="#">Home</a> / <a href="#">Men's Shoes</a> / Cloud Runner
+</div>
+
+<!-- PRODUCT -->
+<div class="product-layout">
+  <div class="gallery">
+    <div class="gallery-main">
+      <img id="mainImg" src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" alt="Cloud Runner" />
+    </div>
+    <div class="gallery-thumbs">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" class="active" onclick="setImg(this)" alt="" />
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-10.jpg" onclick="setImg(this)" alt="" />
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-9.jpg" onclick="setImg(this)" alt="" />
+    </div>
+  </div>
+
+  <div class="product-info">
+    <h1>Cloud Runner</h1>
+    <div class="rating">
+      <span class="stars">★★★★★</span>
+      <span>(312 opinii)</span>
+    </div>
+    <div class="seller">Sprzedaje <a href="#">UrbanEdgePro</a></div>
+    <div class="price">479 zł</div>
+    <div class="stock">Na stanie — gotowe do wysyłki</div>
+
+    <div class="color-label">KOLOR: JET BLACK</div>
+    <div class="color-swatch"></div>
+
+    <div class="size-label">ROZMIAR (MĘSKI)</div>
+    <div class="size-grid">
+      <button class="size-btn">7</button>
+      <button class="size-btn active">8</button>
+      <button class="size-btn">9</button>
+      <button class="size-btn">10</button>
+      <button class="size-btn">11</button>
+      <button class="size-btn">12</button>
+      <button class="size-btn">13</button>
+    </div>
+
+    <button class="btn-add">DODAJ DO KOSZYKA</button>
+
+    <div class="shipping-info">
+      <span>Darmowa dostawa przy zamówieniach powyżej 299 zł</span>
+      <span>Szacowana dostawa: 22–24 kwi</span>
+      <span>Łatwe zwroty</span>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">OPIS <span>+</span></div>
+        <div class="accordion-body open">Lekki but do codziennego biegania z oddychającą dzianą cholewką i amortyzowaną podeszwą. Stworzony dla komfortu od rana do wieczora.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">CECHY <span>+</span></div>
+        <div class="accordion-body">• Oddychająca siateczkowa cholewka<br>• Amortyzowana wkładka<br>• Lekka podeszwa EVA<br>• Podeszwa zewnętrzna z kauczuku naturalnego</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">MATERIAŁY <span>+</span></div>
+        <div class="accordion-body">Cholewka: siateczka z recyklingowanego poliestru. Podeszwa środkowa: EVA z trzciny cukrowej. Podeszwa zewnętrzna: kauczuk naturalny.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BUNDLE SECTION ===== -->
+<div class="bundle-section">
+  <h2>Skompletuj zestaw</h2>
+  <p class="bundle-subtitle">Produkty często kupowane razem · Oszczędź 10% kupując zestaw</p>
+
+  <div class="bundle-box">
+    <div class="bundle-product">
+      <span class="this-item">Ten produkt</span>
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" alt="Cloud Runner" />
+      <div class="bundle-product-name">Cloud Runner</div>
+      <div class="bundle-product-color">Jet Black</div>
+      <div class="bundle-product-price">479 zł</div>
+    </div>
+
+    <div class="bundle-plus">+</div>
+
+    <div class="bundle-product">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-24.jpg" alt="Jogger Pant" />
+      <div class="bundle-product-name">Jogger Pant</div>
+      <div class="bundle-product-color">Black</div>
+      <div class="bundle-product-price">349 zł</div>
+    </div>
+
+    <div class="bundle-plus">+</div>
+
+    <div class="bundle-product">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-20.jpg" alt="Pullover Hoodie" />
+      <div class="bundle-product-name">Pullover Hoodie</div>
+      <div class="bundle-product-color">Charcoal</div>
+      <div class="bundle-product-price">389 zł</div>
+    </div>
+  </div>
+
+  <div class="bundle-footer">
+    <div class="bundle-checkboxes">
+      <label><input type="checkbox" checked disabled /> Cloud Runner — 479 zł</label>
+      <label><input type="checkbox" checked id="chk2" onchange="updateTotal()" /> Jogger Pant — 349 zł</label>
+      <label><input type="checkbox" checked id="chk3" onchange="updateTotal()" /> Pullover Hoodie — 389 zł</label>
+    </div>
+    <div class="bundle-pricing">
+      <div class="original" id="originalPrice">Razem: 1 217 zł</div>
+      <div class="total" id="totalPrice">Zestaw: 1 095 zł</div>
+      <div class="saving" id="saving">Oszczędzasz 122 zł (10%)</div>
+    </div>
+    <button class="btn-bundle">DODAJ ZESTAW DO KOSZYKA</button>
+  </div>
+</div>
+
+<!-- YOU MAY ALSO LIKE -->
+<div class="also-like">
+  <h2>Może Ci się spodobać</h2>
+  <div class="also-like-grid">
+    <div class="product-card">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-3.jpg" alt="Trail Pacer" />
+      <div class="product-card-name">Trail Pacer</div>
+      <div class="product-card-color">Forest Green</div>
+      <div class="product-card-price">559 zł</div>
+    </div>
+    <div class="product-card">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-6.jpg" alt="Dash Sport" />
+      <div class="product-card-name">Dash Sport</div>
+      <div class="product-card-color">Storm Blue</div>
+      <div class="product-card-price">579 zł</div>
+    </div>
+    <div class="product-card">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-14.jpg" alt="Summit Hiker" />
+      <div class="product-card-name">Summit Hiker</div>
+      <div class="product-card-color">Earth Brown</div>
+      <div class="product-card-price">639 zł</div>
+    </div>
+    <div class="product-card">
+      <img src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" alt="Street Runner X" />
+      <div class="product-card-name">Street Runner X</div>
+      <div class="product-card-color">Triple Black</div>
+      <div class="product-card-price">499 zł</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <h4>POMOC</h4>
+    <ul>
+      <li><a href="#">FAQ / Kontakt</a></li>
+      <li><a href="#">Zwroty i wymiana</a></li>
+      <li><a href="#">Informacje o dostawie</a></li>
+      <li><a href="#">Status zamówienia</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>SKLEP</h4>
+    <ul>
+      <li><a href="#">Buty męskie</a></li>
+      <li><a href="#">Buty damskie</a></li>
+      <li><a href="#">Nowości</a></li>
+      <li><a href="#">Bestsellery</a></li>
+      <li><a href="#">Wyprzedaż</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>FIRMA</h4>
+    <ul>
+      <li><a href="#">Nasza historia</a></li>
+      <li><a href="#">Materiały</a></li>
+      <li><a href="#">Zrównoważony rozwój</a></li>
+      <li><a href="#">Kariera</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">© 2026 FashionHero, Inc. Wszelkie prawa zastrzeżone.</div>
+
+<script>
+  function setImg(el) {
+    document.getElementById('mainImg').src = el.src;
+    document.querySelectorAll('.gallery-thumbs img').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function toggleAccordion(header) {
+    const body = header.nextElementSibling;
+    const isOpen = body.classList.contains('open');
+    document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.accordion-header span').forEach(s => s.textContent = '+');
+    if (!isOpen) {
+      body.classList.add('open');
+      header.querySelector('span').textContent = '−';
+    }
+  }
+
+  function updateTotal() {
+    const prices = { chk2: 349, chk3: 389 };
+    let total = 479;
+    let original = 479;
+    Object.entries(prices).forEach(([id, price]) => {
+      original += price;
+      if (document.getElementById(id).checked) total += price;
+    });
+    const discount = Math.round(total * 0.10);
+    const discounted = total - discount;
+    document.getElementById('originalPrice').textContent = `Razem: ${original.toLocaleString('pl-PL')} zł`;
+    document.getElementById('totalPrice').textContent = `Zestaw: ${discounted.toLocaleString('pl-PL')} zł`;
+    document.getElementById('saving').textContent = `Oszczędzasz ${discount} zł (10%)`;
+  }
+</script>
+</body>
+</html>

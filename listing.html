@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Men's Fashion — FashionHero</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; color: #1a1a1a; background: #fff; }
+
+    /* NAV */
+    .top-bar { background: #1a1a1a; color: #fff; text-align: center; padding: 8px; font-size: 12px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; border-bottom: 1px solid #e5e5e5; }
+    .nav-logo { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+    .nav-links { display: flex; gap: 28px; font-size: 13px; font-weight: 500; letter-spacing: 0.5px; }
+    .nav-links a { text-decoration: none; color: #1a1a1a; }
+    .nav-links a:hover { text-decoration: underline; }
+    .nav-links a.active { text-decoration: underline; font-weight: 700; }
+
+    /* HERO */
+    .collection-hero {
+      position: relative; height: 240px; overflow: hidden;
+      background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      color: #fff; text-align: center;
+    }
+    .collection-hero h1 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+    .collection-hero p { font-size: 14px; color: #ccc; }
+    .breadcrumb-hero { font-size: 12px; color: #aaa; margin-bottom: 8px; }
+    .breadcrumb-hero a { color: #aaa; text-decoration: none; }
+
+    /* LAYOUT */
+    .listing-layout { display: grid; grid-template-columns: 240px 1fr; gap: 32px; max-width: 1200px; margin: 0 auto; padding: 32px 40px 60px; }
+
+    /* SIDEBAR */
+    .sidebar h3 { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+    .filter-group { margin-bottom: 20px; }
+    .filter-group h4 { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: #555; margin-bottom: 8px; text-transform: uppercase; }
+    .filter-group label { display: block; font-size: 13px; color: #555; padding: 3px 0; cursor: pointer; }
+    .filter-group input[type=checkbox] { margin-right: 6px; }
+
+    /* PRODUCT COUNT + SORT */
+    .listing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .listing-header h2 { font-size: 18px; font-weight: 700; }
+    .listing-header span { font-size: 13px; color: #888; }
+    .listing-header select { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+
+    /* PRODUCT GRID */
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+    /* PRODUCT CARD */
+    .product-card { position: relative; }
+    .product-card a { text-decoration: none; color: inherit; }
+    .product-card-img {
+      position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: #f5f5f5;
+    }
+    .product-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+    .product-card:hover .product-card-img img { transform: scale(1.05); }
+
+    /* BADGES */
+    .badge {
+      position: absolute; top: 10px; left: 10px;
+      padding: 4px 10px; border-radius: 4px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+      z-index: 2;
+    }
+    .badge-promoted {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #fff;
+      top: 10px; left: 10px;
+    }
+    .badge-bestseller { background: #1a1a1a; color: #fff; }
+    .badge-new { background: #16a34a; color: #fff; }
+    .badge-sale { background: #ef4444; color: #fff; }
+
+    /* PROMOTED BORDER */
+    .product-card.promoted .product-card-img {
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+    }
+    .promoted-label {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 11px; color: #b45309; margin-top: 4px;
+    }
+    .promoted-label svg { width: 12px; height: 12px; }
+
+    .product-card-name { font-size: 14px; font-weight: 600; margin-top: 10px; }
+    .product-card-color { font-size: 12px; color: #888; margin-top: 2px; }
+    .product-card-seller { font-size: 11px; color: #aaa; margin-top: 2px; }
+    .product-card-price { font-size: 14px; font-weight: 700; margin-top: 4px; }
+    .product-card-price .old-price { text-decoration: line-through; color: #999; font-weight: 400; margin-left: 6px; font-size: 12px; }
+
+    .quick-view {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.95); color: #1a1a1a;
+      padding: 6px 16px; border-radius: 4px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+      opacity: 0; transition: opacity 0.3s; cursor: pointer;
+    }
+    .product-card:hover .quick-view { opacity: 1; }
+
+    /* PROMOTED SECTION SEPARATOR */
+    .promoted-separator {
+      grid-column: 1 / -1;
+      border-top: 1px solid #e5e5e5;
+      padding-top: 16px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* FOOTER */
+    footer { background: #1a1a1a; color: #aaa; padding: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    footer h4 { color: #fff; font-size: 12px; letter-spacing: 0.5px; margin-bottom: 12px; }
+    footer ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    footer a { color: #aaa; text-decoration: none; font-size: 13px; }
+    footer a:hover { color: #fff; }
+    .footer-bottom { background: #1a1a1a; color: #666; text-align: center; padding: 16px; font-size: 12px; border-top: 1px solid #333; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">Free Shipping on Orders over 299 zł · Easy Returns</div>
+
+<nav>
+  <div class="nav-logo">FashionHero</div>
+  <div class="nav-links">
+    <a href="#" class="active">MEN</a>
+    <a href="#">WOMEN</a>
+    <a href="#">SALE</a>
+    <a href="#">NEW</a>
+    <a href="#">About</a>
+  </div>
+</nav>
+
+<div class="collection-hero">
+  <div class="breadcrumb-hero"><a href="#">Home</a> / Men's Fashion</div>
+  <h1>Men's Fashion</h1>
+  <p>Explore men's shoes, apparel and accessories from hundreds of sellers.</p>
+</div>
+
+<div class="listing-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h3>Filters</h3>
+    <div class="filter-group">
+      <h4>Product Type</h4>
+      <label><input type="checkbox" /> Runner</label>
+      <label><input type="checkbox" /> Walker</label>
+      <label><input type="checkbox" /> Trainer</label>
+      <label><input type="checkbox" /> Hiker</label>
+      <label><input type="checkbox" /> Hoodie</label>
+      <label><input type="checkbox" /> Jogger</label>
+      <label><input type="checkbox" /> Jacket</label>
+      <label><input type="checkbox" /> Tee</label>
+    </div>
+    <div class="filter-group">
+      <h4>Price</h4>
+      <label><input type="checkbox" /> Under 199 zł</label>
+      <label><input type="checkbox" /> 199–399 zł</label>
+      <label><input type="checkbox" /> Over 399 zł</label>
+    </div>
+    <div class="filter-group">
+      <h4>Seller</h4>
+      <label><input type="checkbox" /> UrbanEdge</label>
+      <label><input type="checkbox" /> SportPeak</label>
+      <label><input type="checkbox" /> Modna Szafa</label>
+      <label><input type="checkbox" /> Sneaker Lab</label>
+      <label><input type="checkbox" /> EcoThreads</label>
+      <label><input type="checkbox" /> Classic Fit</label>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="listing-header">
+      <div>
+        <h2>Men's Fashion</h2>
+        <span>83 products</span>
+      </div>
+      <select>
+        <option>Featured</option>
+        <option>Price: Low to High</option>
+        <option>Price: High to Low</option>
+        <option>Newest</option>
+      </select>
+    </div>
+
+    <div class="product-grid">
+
+      <!-- ======= PROMOTED PRODUCTS (na szczycie) ======= -->
+
+      <!-- PROMOTED 1 -->
+      <div class="product-card promoted">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-promoted">Oferta promowana</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-6.jpg" alt="Velocity Runner" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Velocity Runner</div>
+          <div class="product-card-color">Volt</div>
+          <div class="product-card-seller">Sold by SportPeak<sup>Pro</sup></div>
+          <div class="promoted-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Promowane
+          </div>
+          <div class="product-card-price">549 zł</div>
+        </a>
+      </div>
+
+      <!-- PROMOTED 2 -->
+      <div class="product-card promoted">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-promoted">Oferta promowana</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" alt="Street Runner X" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Street Runner X</div>
+          <div class="product-card-color">Triple Black</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="promoted-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Promowane
+          </div>
+          <div class="product-card-price">499 zł</div>
+        </a>
+      </div>
+
+      <!-- PROMOTED 3 -->
+      <div class="product-card promoted">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-promoted">Oferta promowana</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-8.jpg" alt="Edge Runner Pro" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Edge Runner Pro</div>
+          <div class="product-card-color">Cement</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="promoted-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Promowane
+          </div>
+          <div class="product-card-price">549 zł</div>
+        </a>
+      </div>
+
+      <!-- SEPARATOR -->
+      <div class="promoted-separator">Wszystkie produkty</div>
+
+      <!-- ======= REGULAR PRODUCTS ======= -->
+
+      <!-- 1 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-bestseller">Bestseller</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" alt="Cloud Runner" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Cloud Runner</div>
+          <div class="product-card-color">Jet Black</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">479 zł</div>
+        </a>
+      </div>
+
+      <!-- 2 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-3.jpg" alt="Trail Pacer" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Trail Pacer</div>
+          <div class="product-card-color">Forest Green</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">559 zł</div>
+        </a>
+      </div>
+
+      <!-- 3 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-6.jpg" alt="Dash Sport" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Dash Sport</div>
+          <div class="product-card-color">Storm Blue</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">579 zł</div>
+        </a>
+      </div>
+
+      <!-- 4 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-14.jpg" alt="Summit Hiker" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Summit Hiker</div>
+          <div class="product-card-color">Earth Brown</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">639 zł</div>
+        </a>
+      </div>
+
+      <!-- 5 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-20.jpg" alt="Pullover Hoodie" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Pullover Hoodie</div>
+          <div class="product-card-color">Charcoal</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">389 zł</div>
+        </a>
+      </div>
+
+      <!-- 6 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-24.jpg" alt="Jogger Pant" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Jogger Pant</div>
+          <div class="product-card-color">Black</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">349 zł</div>
+        </a>
+      </div>
+
+      <!-- 7 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-22.jpg" alt="Lightweight Jacket" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Lightweight Jacket</div>
+          <div class="product-card-color">Black</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">509 zł</div>
+        </a>
+      </div>
+
+      <!-- 8 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-20.jpg" alt="Stealth Hoodie" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Stealth Hoodie</div>
+          <div class="product-card-color">Washed Black</div>
+          <div class="product-card-seller">Sold by UrbanEdge<sup>Pro</sup></div>
+          <div class="product-card-price">429 zł</div>
+        </a>
+      </div>
+
+      <!-- 9 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-sale">Sale</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-7.jpg" alt="Tempo Trainer" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Tempo Trainer</div>
+          <div class="product-card-color">Red</div>
+          <div class="product-card-seller">Sold by SportPeak<sup>Pro</sup></div>
+          <div class="product-card-price">359 zł <span class="old-price">519 zł</span></div>
+        </a>
+      </div>
+
+      <!-- 10 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-bestseller">Bestseller</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-8.jpg" alt="Classic Walker" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Classic Walker</div>
+          <div class="product-card-color">Natural Grey</div>
+          <div class="product-card-seller">Sold by Modna Szafa<sup>Pro</sup></div>
+          <div class="product-card-price">199 zł</div>
+        </a>
+      </div>
+
+      <!-- 11 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-9.jpg" alt="Lab Runner 001" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Lab Runner 001</div>
+          <div class="product-card-color">White</div>
+          <div class="product-card-seller">Sold by Sneaker Lab</div>
+          <div class="product-card-price">249 zł</div>
+        </a>
+      </div>
+
+      <!-- 12 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-4.jpg" alt="Stride Loafer" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Stride Loafer</div>
+          <div class="product-card-color">Espresso</div>
+          <div class="product-card-seller">Sold by Classic Fit</div>
+          <div class="product-card-price">219 zł</div>
+        </a>
+      </div>
+
+      <!-- 13 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-26.jpg" alt="Ankle Sock" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Ankle Sock</div>
+          <div class="product-card-color">Charcoal</div>
+          <div class="product-card-seller">Sold by EcoThreads<sup>Pro</sup></div>
+          <div class="product-card-price">49 zł</div>
+        </a>
+      </div>
+
+      <!-- 14 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-sale">Sale</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-1.jpg" alt="Basic Runner" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Basic Runner</div>
+          <div class="product-card-color">Black</div>
+          <div class="product-card-seller">Sold by DropStyle</div>
+          <div class="product-card-price">79 zł</div>
+        </a>
+      </div>
+
+      <!-- 15 -->
+      <div class="product-card">
+        <a href="#">
+          <div class="product-card-img">
+            <span class="badge badge-new">New</span>
+            <img src="https://fashionhero.aiproductheroes.pl/images/products/product-8.jpg" alt="Hemp Runner" />
+            <div class="quick-view">QUICK VIEW</div>
+          </div>
+          <div class="product-card-name">Hemp Runner</div>
+          <div class="product-card-color">Natural</div>
+          <div class="product-card-seller">Sold by EcoThreads<sup>Pro</sup></div>
+          <div class="product-card-price">219 zł</div>
+        </a>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div>
+    <h4>POMOC</h4>
+    <ul>
+      <li><a href="#">FAQ / Kontakt</a></li>
+      <li><a href="#">Zwroty i wymiana</a></li>
+      <li><a href="#">Informacje o dostawie</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>SKLEP</h4>
+    <ul>
+      <li><a href="#">Buty męskie</a></li>
+      <li><a href="#">Buty damskie</a></li>
+      <li><a href="#">Nowości</a></li>
+      <li><a href="#">Bestsellery</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>FIRMA</h4>
+    <ul>
+      <li><a href="#">Nasza historia</a></li>
+      <li><a href="#">Materiały</a></li>
+      <li><a href="#">Kariera</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">© 2026 FashionHero, Inc. Wszelkie prawa zastrzeżone.</div>
+
+</body>
+</html>
